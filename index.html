@@ -252,6 +252,54 @@ section h2 {
   margin-bottom: 30px;
 }
 
+.photo-upload-section {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 35px 20px;
+  background: white;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 5px 18px rgba(0,0,0,.08);
+}
+
+.photo-upload-section p {
+  color: #666;
+  margin-bottom: 18px;
+}
+
+.photo-upload-input {
+  width: 100%;
+  max-width: 420px;
+  padding: 12px;
+  border: 2px dashed #d35400;
+  border-radius: 10px;
+  background: #fffaf7;
+  cursor: pointer;
+}
+
+.photo-preview {
+  max-width: 900px;
+  margin: 22px auto 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.photo-preview img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.12);
+}
+
+.photo-whatsapp {
+  display: none;
+  border: 0;
+  cursor: pointer;
+  background: #25D366;
+}
+
 .gallery {
   max-width: 1100px;
   margin: auto;
@@ -381,6 +429,10 @@ footer {
        href="https://wa.me/919958701189?text=Hello%20M%20R%20Interior%20Decor">
       💬 WhatsApp
     </a>
+
+    <a class="btn" style="background:#6c5ce7" href="#photo-upload">
+      📷 Photo Upload Karein
+    </a>
   </div>
 </div>
 
@@ -452,6 +504,26 @@ footer {
   <p>
     Location: Dasna, Ghaziabad, Uttar Pradesh 201510
   </p>
+</section>
+
+<section class="photo-upload-section" id="photo-upload">
+  <h2>Apni Interior Photo Share Karein</h2>
+  <p>Apne room, ceiling ya wall ki photo choose karein. Photo ka preview yahin dikhega.</p>
+
+  <input
+    class="photo-upload-input"
+    id="photoInput"
+    type="file"
+    accept="image/*"
+    multiple
+    aria-label="Interior photos upload karein"
+  >
+
+  <div class="photo-preview" id="photoPreview" aria-live="polite"></div>
+
+  <button class="btn photo-whatsapp" id="photoWhatsApp" type="button">
+    WhatsApp par Photo/Batayein
+  </button>
 </section>
 
 <section class="gallery-section">
@@ -628,6 +700,44 @@ footer {
 <footer>
   © 2026 M R Interior Decor. All Rights Reserved.
 </footer>
+
+<script>
+  const photoInput = document.getElementById("photoInput");
+  const photoPreview = document.getElementById("photoPreview");
+  const photoWhatsApp = document.getElementById("photoWhatsApp");
+  const previewUrls = [];
+
+  photoInput.addEventListener("change", function () {
+    previewUrls.forEach((url) => URL.revokeObjectURL(url));
+    previewUrls.length = 0;
+    photoPreview.replaceChildren();
+
+    const photos = Array.from(photoInput.files || []);
+    photos.forEach((photo) => {
+      if (!photo.type.startsWith("image/")) return;
+
+      const url = URL.createObjectURL(photo);
+      previewUrls.push(url);
+
+      const image = document.createElement("img");
+      image.src = url;
+      image.alt = "Selected interior photo";
+      photoPreview.appendChild(image);
+    });
+
+    photoWhatsApp.style.display = photos.length ? "inline-block" : "none";
+  });
+
+  photoWhatsApp.addEventListener("click", function () {
+    const count = photoInput.files ? photoInput.files.length : 0;
+    const message = `Hello M R Interior Decor, main ${count} interior photo share karna chahta hoon.`;
+    window.open(
+      `https://wa.me/919958701189?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  });
+</script>
 
 </body>
 </html>
